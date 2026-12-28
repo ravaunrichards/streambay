@@ -56,17 +56,35 @@ test('playlist creation, visibility, video ordering and owner permissions work',
 
 
 test('registration endpoint applies a bounded IP rate limit', async t => {
-  const base = await startServer(t);
+  const temp = await mkdtemp(path.join(os.tmpdir(), 'streambay-rate-test-'));
+  const port = 42000 + Math.floor(Math.random() * 10000);
+  const child = spawn(process.execPath, ['server.js'], {
+    cwd: new URL('..', import.meta.url),
+    env: { ...process.env, PORT: String(port), SESSION_SECRET: 'rate-limit-test-secret-long-random', DATA_DIR: path.join(temp, 'data'), UPLOAD_DIR: path.join(temp, 'uploads') },
+    stdio: 'ignore'
+  });
+  const base = 'http://127.0.0.1:' + port;
+  t.after(async () => {
+    child.kill('SIGTERM');
+    await Promise.race([once(child, 'exit'), delay(1000)]);
+    await rm(temp, { recursive: true, force: true });
+  });
+  let ready = false;
+  for (let i = 0; i < 60; i++) {
+    try { const response = await fetch(base + '/api/health'); if (response.ok) { ready = true; break; } } catch {}
+    await delay(100);
+  }
+  assert.equal(ready, true, 'rate-limit test server should start');
   const attempts = [];
   for (let i = 0; i < 5; i++) {
-    attempts.push(await request(base, '/api/auth/register', {
+    attempts.push(await fetch(base + '/api/auth/register', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ name: 'Invalid', handle: 'x', email: 'invalid', password: 'short' })
     }));
   }
   assert.ok(attempts.every(response => response.status === 400), 'validation errors remain visible before the limit');
-  const limited = await request(base, '/api/auth/register', {
+  const limited = await fetch(base + '/api/auth/register', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ name: 'Invalid', handle: 'x', email: 'invalid', password: 'short' })
