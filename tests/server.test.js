@@ -38,6 +38,13 @@ test('playlist creation, visibility, video ordering and owner permissions work',
  r=await fetch(base+'/api/playlists');assert.equal((await r.json()).playlists.length,1);
  const form=new FormData();form.set('title','Test upload');form.set('description','Test asset for playlist lifecycle');form.set('category','Music');form.set('video',new Blob([Buffer.from([0,0,0,24,102,116,121,112])],{type:'video/mp4'}),'test.mp4');
  r=await fetch(base+'/api/videos/upload',{method:'POST',headers:auth,body:form});assert.equal(r.status,201);const video=(await r.json()).video;
+ r=await fetch(base+'/api/studio/overview');assert.equal(r.status,401,'Creator Studio must require authentication');
+ for(let i=0;i<2;i++)r=await fetch(base+'/api/videos/'+video.id+'/view');
+ r=await fetch(base+'/api/videos/'+video.id+'/like',{method:'POST',headers:{authorization:'Bearer '+other.token}});assert.equal(r.status,200);
+ r=await fetch(base+'/api/videos/'+video.id+'/comments',{method:'POST',headers:{authorization:'Bearer '+other.token,'content-type':'application/json'},body:JSON.stringify({text:'Helpful video'})});assert.equal(r.status,201);
+ r=await fetch(base+'/api/channels/'+account.user.id+'/subscribe',{method:'POST',headers:{authorization:'Bearer '+other.token}});assert.equal(r.status,200);
+ r=await fetch(base+'/api/studio/overview',{headers:auth});assert.equal(r.status,200);const metrics=(await r.json()).overview;assert.equal(metrics.videoCount,1);assert.equal(metrics.views,2);assert.equal(metrics.likes,1);assert.equal(metrics.comments,1);assert.equal(metrics.subscribers,1);
+
  r=await fetch(base+'/api/playlists/'+playlist.id+'/items',{method:'POST',headers:{...auth,'content-type':'application/json'},body:JSON.stringify({videoId:video.id})});assert.equal(r.status,200);assert.equal((await r.json()).itemCount,1);
  r=await fetch(base+'/api/playlists/'+playlist.id+'/items',{method:'POST',headers:{...auth,'content-type':'application/json'},body:JSON.stringify({videoId:video.id})});assert.equal((await r.json()).added,false);
  r=await fetch(base+'/api/playlists/'+playlist.id);const detail=(await r.json()).playlist;assert.equal(detail.videos.length,1);assert.equal(detail.videos[0].id,video.id);

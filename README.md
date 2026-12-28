@@ -10,6 +10,7 @@ The existing starter includes:
 - Video uploads (MP4, WebM, MOV, M4V), playback with HTTP byte-range support, title/description/category.
 - Creator channels, subscribe/unsubscribe, video likes, comments, view counts and channel profile editing.
 - Playlists with private, unlisted and public visibility, owner-only management and duplicate-safe video items.
+- Creator Studio overview with authenticated totals for published videos, views, likes, comments and subscribers, plus top and recent uploads.
 - JSON file persistence for local development; uploads stored separately.
 - API smoke tests using Node's built-in test runner; no third-party runtime dependencies.
 
