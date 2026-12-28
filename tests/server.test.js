@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const temp=await mkdtemp(path.join(os.tmpdir(),'streambay-test-'));
 const port=31000+Math.floor(Math.random()*10000);
-const child=spawn(process.execPath,['server.js'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:String(port),SESSION_SECRET:'test-secret-long-random-string',DATA_DIR:temp},stdio:'ignore'});
+const child=spawn(process.execPath,['server.js'],{cwd:new URL('..',import.meta.url),env:{...process.env,PORT:String(port),SESSION_SECRET:'test-secret-long-random-string',DATA_DIR:path.join(temp,'data'),UPLOAD_DIR:path.join(temp,'uploads')},stdio:'ignore'});
 const base=`http://127.0.0.1:${port}`;
 async function waitServer(){for(let i=0;i<60;i++){try{const r=await fetch(base+'/api/health');if(r.ok)return}catch{}await delay(100)}throw new Error('Server did not start')}
 async function call(p,options={}){return fetch(base+p,options)}
