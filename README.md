@@ -46,6 +46,10 @@ The full StreamBay product roadmap covers:
 
 The local database is written to `data/db.json`; uploaded media goes to `uploads/`. These folders are ignored by Git to avoid committing private user data and large media. JSON storage and local disk are for local testing or a single-instance starter only.
 
+## Current TIKORA integration
+
+A native integration proposal is available in [TIKORA PR #664](https://github.com/ravaunrichards/Tikora/pull/664). It is an authenticated public-video discovery/player surface that reuses TIKORA posts, profiles, private media storage, Creator Studio and LIVE. The PR is open and not merged or deployed; it is not the full standalone platform. The [integration plan](docs/TIKORA_INTEGRATION_PLAN.md) records the inspected live schema and migration reconciliation item.
+
 ## Production status and critical gaps
 
 **This repository is not yet a production-scale video platform.** The current API does not implement production Supabase integration, managed media storage/CDN, resumable uploads, transcoding, large-scale live broadcast, movies/music licensing, complete moderation/rights management, monetization or a full admin console. Playlist data currently uses the local JSON adapter and does not replace production database/RLS policies.
