@@ -53,3 +53,24 @@ test('playlist creation, visibility, video ordering and owner permissions work',
  r=await fetch(base+'/api/playlists/'+playlist.id,{method:'DELETE',headers:auth});assert.equal(r.status,200);
  r=await fetch(base+'/api/playlists/'+playlist.id);assert.equal(r.status,404);
 });
+
+
+test('registration endpoint applies a bounded IP rate limit', async t => {
+  const base = await startServer(t);
+  const attempts = [];
+  for (let i = 0; i < 5; i++) {
+    attempts.push(await request(base, '/api/auth/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Invalid', handle: 'x', email: 'invalid', password: 'short' })
+    }));
+  }
+  assert.ok(attempts.every(response => response.status === 400), 'validation errors remain visible before the limit');
+  const limited = await request(base, '/api/auth/register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ name: 'Invalid', handle: 'x', email: 'invalid', password: 'short' })
+  });
+  assert.equal(limited.status, 429);
+  assert.ok(Number(limited.headers.get('retry-after')) > 0);
+});

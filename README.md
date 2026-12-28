@@ -54,7 +54,7 @@ A native integration proposal is available in [TIKORA PR #664](https://github.co
 
 **This repository is not yet a production-scale video platform.** The current API does not implement production Supabase integration, managed media storage/CDN, resumable uploads, transcoding, large-scale live broadcast, movies/music licensing, complete moderation/rights management, monetization or a full admin console. Playlist data currently uses the local JSON adapter and does not replace production database/RLS policies.
 
-Before public production use, implement and verify managed database migrations and RLS, private object storage, CDN and adaptive transcoding, malware/content scanning, robust authorization and rate limiting, CSRF protections for cookie auth, email verification and recovery, copyright/takedown/appeals, privacy controls, analytics, accessible captions, search/recommendations, creator monetization, backups/restores, monitoring, load testing and security review.
+Before public production use, implement and verify managed database migrations and RLS, private object storage, CDN and adaptive transcoding, malware/content scanning, robust authorization, a shared edge/API rate limiter (the starter's in-memory endpoint limits are process-local only), CSRF protections for cookie auth, email verification and recovery, copyright/takedown/appeals, privacy controls, analytics, accessible captions, search/recommendations, creator monetization, backups/restores, monitoring, load testing and security review.
 
 Do not distribute movies, music or other third-party works without the required rights. Do not put production secrets in source control or browser code.
 
