@@ -9,6 +9,7 @@ The existing starter includes:
 - Account registration and login; passwords hashed with Node's `scrypt` and signed, expiring bearer tokens.
 - Video uploads (MP4, WebM, MOV, M4V), playback with HTTP byte-range support, title/description/category.
 - Creator channels, subscribe/unsubscribe, video likes, comments, view counts and channel profile editing.
+- Playlists with private, unlisted and public visibility, owner-only management and duplicate-safe video items.
 - JSON file persistence for local development; uploads stored separately.
 - API smoke tests using Node's built-in test runner; no third-party runtime dependencies.
 
@@ -46,7 +47,7 @@ The local database is written to `data/db.json`; uploaded media goes to `uploads
 
 ## Production status and critical gaps
 
-**This repository is not yet a production-scale video platform.** The current API does not implement production Supabase integration, managed media storage/CDN, resumable uploads, transcoding, large-scale live broadcast, movies/music licensing, complete moderation/rights management, monetization or a full admin console.
+**This repository is not yet a production-scale video platform.** The current API does not implement production Supabase integration, managed media storage/CDN, resumable uploads, transcoding, large-scale live broadcast, movies/music licensing, complete moderation/rights management, monetization or a full admin console. Playlist data currently uses the local JSON adapter and does not replace production database/RLS policies.
 
 Before public production use, implement and verify managed database migrations and RLS, private object storage, CDN and adaptive transcoding, malware/content scanning, robust authorization and rate limiting, CSRF protections for cookie auth, email verification and recovery, copyright/takedown/appeals, privacy controls, analytics, accessible captions, search/recommendations, creator monetization, backups/restores, monitoring, load testing and security review.
 
