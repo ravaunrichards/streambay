@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -20,3 +20,5 @@ r=await call('/api/auth/login',{method:'POST',headers:{'content-type':'applicati
 r=await call('/api/me',{headers:{authorization:'Bearer '+a.token}});assert.equal(r.status,200);
 r=await call('/api/videos');assert.equal(r.status,200);assert.deepEqual((await r.json()).videos,[]);
 });
+
+test('production refuses to start without an explicit session secret',async()=>{const result=spawnSync(process.execPath,['server.js'],{cwd:new URL('..',import.meta.url),env:{...process.env,NODE_ENV:'production',SESSION_SECRET:''},encoding:'utf8',timeout:5000});assert.notEqual(result.status,0);assert.match(result.stderr,/SESSION_SECRET must be explicitly configured/);});
