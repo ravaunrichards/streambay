@@ -4,6 +4,15 @@
   "private": true,
   "description": "Independent video-sharing platform starter with channels, subscriptions, search, comments and uploads.",
   "type": "module",
-  "scripts": {"start": "node server.js", "dev": "node --watch server.js", "test": "node --test" },
-  "engines": {"node": ">=20"}
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "check:tikora-standard": "node scripts/check-tikora-functional-standard.mjs",
+    "check:release-readiness": "node scripts/check-release-readiness.mjs",
+    "pretest": "npm run check:tikora-standard"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }
